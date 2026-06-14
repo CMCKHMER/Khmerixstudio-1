@@ -2177,6 +2177,7 @@
         <button class="nav-tab px-3 py-1.5 rounded-lg text-xs" data-tab="video" onclick="switchPromptTab('video')">🎬 Video</button>
         <button class="nav-tab px-3 py-1.5 rounded-lg text-xs" data-tab="education" onclick="switchPromptTab('education')">📚 Education</button>
         <button class="nav-tab px-3 py-1.5 rounded-lg text-xs" data-tab="keywords" onclick="switchPromptTab('keywords')">🔑 Keywords</button>
+        <button class="nav-tab px-3 py-1.5 rounded-lg text-xs" data-tab="presets" onclick="switchPromptTab('presets')">📦 Preset Library</button>
         <button class="nav-tab px-3 py-1.5 rounded-lg text-xs" data-tab="upload" onclick="switchPromptTab('upload')">📤 Upload</button>
     </div>
 
@@ -2799,6 +2800,202 @@
             <div class="flex gap-4 mt-3 font-mono text-[11px] text-kx-muted">
                 <span>📝 <span id="upload-chars" class="text-kx-cyan">0</span> chars</span>
                 <span>📊 <span id="upload-words" class="text-kx-cyan">0</span> words</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ PRESET LIBRARY TAB ═══ -->
+    <div id="prompt-presets" class="ptab">
+        <div class="space-y-6">
+            <!-- Search & Filter -->
+            <div class="glass rounded-2xl p-5 md:p-6">
+                <div class="flex flex-col md:flex-row gap-4 mb-6">
+                    <div class="flex-1">
+                        <label class="text-xs text-kx-muted uppercase tracking-wider font-mono mb-2 block">🔍 Search Presets</label>
+                        <input type="text" id="preset-search" placeholder="Search presets..." class="input-kx w-full rounded-xl px-4 py-3 text-sm" onkeyup="filterPresets()" />
+                    </div>
+                    <div class="md:w-48">
+                        <label class="text-xs text-kx-muted uppercase tracking-wider font-mono mb-2 block">📁 Category</label>
+                        <select id="preset-category" onchange="filterPresets()" class="input-kx w-full rounded-xl px-4 py-3 text-sm">
+                            <option value="all">All Categories</option>
+                            <option value="music">🎵 Music</option>
+                            <option value="lyrics">🎤 Lyrics</option>
+                            <option value="image">🎨 Image</option>
+                            <option value="video">🎬 Video</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Preset Grid -->
+                <div id="preset-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Music Presets -->
+                    <div class="preset-card glass rounded-xl p-4 cursor-pointer hover:border-kx-cyan/50 transition-all" data-category="music" data-tags="trap hiphop beat">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-2xl">🎵</span>
+                            <button onclick="event.stopPropagation(); deletePreset(this)" class="text-kx-muted hover:text-red-400 text-xs">🗑️</button>
+                        </div>
+                        <h4 class="font-display font-bold text-kx-white text-sm mb-2">Travis Scott Type Beat</h4>
+                        <p class="text-kx-text text-xs mb-3 line-clamp-3">Dark atmospheric trap with heavy 808s, ethereal synths, auto-tuned vocals, Houston influence, psychedelic elements</p>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            <span class="tag-xs bg-kx-cyan/10 text-kx-cyan">Trap</span>
+                            <span class="tag-xs bg-kx-cyan/10 text-kx-cyan">Hip-Hop</span>
+                            <span class="tag-xs bg-kx-cyan/10 text-kx-cyan">Atmospheric</span>
+                        </div>
+                        <button onclick="usePreset('Dark atmospheric trap with heavy 808s, ethereal synths, auto-tuned vocals, Houston influence, psychedelic elements', 'music')" class="w-full btn-gen py-2 rounded-lg text-xs">Use This Preset</button>
+                    </div>
+                    
+                    <div class="preset-card glass rounded-xl p-4 cursor-pointer hover:border-kx-cyan/50 transition-all" data-category="music" data-tags="lofi chill study">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-2xl">🎵</span>
+                            <button onclick="event.stopPropagation(); deletePreset(this)" class="text-kx-muted hover:text-red-400 text-xs">🗑️</button>
+                        </div>
+                        <h4 class="font-display font-bold text-kx-white text-sm mb-2">Lo-Fi Study Beats</h4>
+                        <p class="text-kx-text text-xs mb-3 line-clamp-3">Chill lo-fi hip hop with vinyl crackle, jazzy piano loops, soft boom bap drums, nostalgic vibes, perfect for studying</p>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            <span class="tag-xs bg-kx-cyan/10 text-kx-cyan">Lo-Fi</span>
+                            <span class="tag-xs bg-kx-cyan/10 text-kx-cyan">Chill</span>
+                            <span class="tag-xs bg-kx-cyan/10 text-kx-cyan">Jazz</span>
+                        </div>
+                        <button onclick="usePreset('Chill lo-fi hip hop with vinyl crackle, jazzy piano loops, soft boom bap drums, nostalgic vibes, perfect for studying', 'music')" class="w-full btn-gen py-2 rounded-lg text-xs">Use This Preset</button>
+                    </div>
+                    
+                    <div class="preset-card glass rounded-xl p-4 cursor-pointer hover:border-kx-cyan/50 transition-all" data-category="music" data-tags="edm festival dance">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-2xl">🎵</span>
+                            <button onclick="event.stopPropagation(); deletePreset(this)" class="text-kx-muted hover:text-red-400 text-xs">🗑️</button>
+                        </div>
+                        <h4 class="font-display font-bold text-kx-white text-sm mb-2">Festival EDM Banger</h4>
+                        <p class="text-kx-text text-xs mb-3 line-clamp-3">High-energy progressive house with massive drops, uplifting melodies, punchy kicks, festival-ready anthem</p>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            <span class="tag-xs bg-kx-cyan/10 text-kx-cyan">EDM</span>
+                            <span class="tag-xs bg-kx-cyan/10 text-kx-cyan">Progressive</span>
+                            <span class="tag-xs bg-kx-cyan/10 text-kx-cyan">Festival</span>
+                        </div>
+                        <button onclick="usePreset('High-energy progressive house with massive drops, uplifting melodies, punchy kicks, festival-ready anthem', 'music')" class="w-full btn-gen py-2 rounded-lg text-xs">Use This Preset</button>
+                    </div>
+                    
+                    <!-- Lyrics Presets -->
+                    <div class="preset-card glass rounded-xl p-4 cursor-pointer hover:border-kx-cyan/50 transition-all" data-category="lyrics" data-tags="rap battle lyrics">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-2xl">🎤</span>
+                            <button onclick="event.stopPropagation(); deletePreset(this)" class="text-kx-muted hover:text-red-400 text-xs">🗑️</button>
+                        </div>
+                        <h4 class="font-display font-bold text-kx-white text-sm mb-2">Aggressive Rap Battle</h4>
+                        <p class="text-kx-text text-xs mb-3 line-clamp-3">Hard-hitting battle rap with clever wordplay, aggressive delivery, punchlines, confidence, street credibility</p>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            <span class="tag-xs bg-kx-pink/10 text-kx-pink">Rap</span>
+                            <span class="tag-xs bg-kx-pink/10 text-kx-pink">Battle</span>
+                            <span class="tag-xs bg-kx-pink/10 text-kx-pink">Aggressive</span>
+                        </div>
+                        <button onclick="usePreset('Hard-hitting battle rap with clever wordplay, aggressive delivery, punchlines, confidence, street credibility', 'lyrics')" class="w-full btn-gen py-2 rounded-lg text-xs">Use This Preset</button>
+                    </div>
+                    
+                    <div class="preset-card glass rounded-xl p-4 cursor-pointer hover:border-kx-cyan/50 transition-all" data-category="lyrics" data-tags="love ballad romantic">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-2xl">🎤</span>
+                            <button onclick="event.stopPropagation(); deletePreset(this)" class="text-kx-muted hover:text-red-400 text-xs">🗑️</button>
+                        </div>
+                        <h4 class="font-display font-bold text-kx-white text-sm mb-2">Romantic Ballad</h4>
+                        <p class="text-kx-text text-xs mb-3 line-clamp-3">Emotional love song with heartfelt verses, soaring chorus, vulnerable lyrics about devotion and eternal love</p>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            <span class="tag-xs bg-kx-pink/10 text-kx-pink">Ballad</span>
+                            <span class="tag-xs bg-kx-pink/10 text-kx-pink">Romantic</span>
+                            <span class="tag-xs bg-kx-pink/10 text-kx-pink">Emotional</span>
+                        </div>
+                        <button onclick="usePreset('Emotional love song with heartfelt verses, soaring chorus, vulnerable lyrics about devotion and eternal love', 'lyrics')" class="w-full btn-gen py-2 rounded-lg text-xs">Use This Preset</button>
+                    </div>
+                    
+                    <!-- Image Presets -->
+                    <div class="preset-card glass rounded-xl p-4 cursor-pointer hover:border-kx-cyan/50 transition-all" data-category="image" data-tags="cyberpunk character sci-fi">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-2xl">🎨</span>
+                            <button onclick="event.stopPropagation(); deletePreset(this)" class="text-kx-muted hover:text-red-400 text-xs">🗑️</button>
+                        </div>
+                        <h4 class="font-display font-bold text-kx-white text-sm mb-2">Cyberpunk Warrior</h4>
+                        <p class="text-kx-text text-xs mb-3 line-clamp-3">Futuristic cybernetic warrior with neon-lit armor, glowing implants, dystopian city background, dramatic lighting, highly detailed</p>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            <span class="tag-xs bg-kx-violet/10 text-kx-violet">Cyberpunk</span>
+                            <span class="tag-xs bg-kx-violet/10 text-kx-violet">Character</span>
+                            <span class="tag-xs bg-kx-violet/10 text-kx-violet">Sci-Fi</span>
+                        </div>
+                        <button onclick="usePreset('Futuristic cybernetic warrior with neon-lit armor, glowing implants, dystopian city background, dramatic lighting, highly detailed', 'image')" class="w-full btn-gen py-2 rounded-lg text-xs">Use This Preset</button>
+                    </div>
+                    
+                    <div class="preset-card glass rounded-xl p-4 cursor-pointer hover:border-kx-cyan/50 transition-all" data-category="image" data-tags="fantasy portrait magical">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-2xl">🎨</span>
+                            <button onclick="event.stopPropagation(); deletePreset(this)" class="text-kx-muted hover:text-red-400 text-xs">🗑️</button>
+                        </div>
+                        <h4 class="font-display font-bold text-kx-white text-sm mb-2">Fantasy Elf Portrait</h4>
+                        <p class="text-kx-text text-xs mb-3 line-clamp-3">Ethereal elf princess with flowing silver hair, ornate crown, enchanted forest background, magical particles, fantasy art style</p>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            <span class="tag-xs bg-kx-violet/10 text-kx-violet">Fantasy</span>
+                            <span class="tag-xs bg-kx-violet/10 text-kx-violet">Portrait</span>
+                            <span class="tag-xs bg-kx-violet/10 text-kx-violet">Elf</span>
+                        </div>
+                        <button onclick="usePreset('Ethereal elf princess with flowing silver hair, ornate crown, enchanted forest background, magical particles, fantasy art style', 'image')" class="w-full btn-gen py-2 rounded-lg text-xs">Use This Preset</button>
+                    </div>
+                    
+                    <!-- Video Presets -->
+                    <div class="preset-card glass rounded-xl p-4 cursor-pointer hover:border-kx-cyan/50 transition-all" data-category="video" data-tags="cinematic trailer epic">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-2xl">🎬</span>
+                            <button onclick="event.stopPropagation(); deletePreset(this)" class="text-kx-muted hover:text-red-400 text-xs">🗑️</button>
+                        </div>
+                        <h4 class="font-display font-bold text-kx-white text-sm mb-2">Epic Movie Trailer</h4>
+                        <p class="text-kx-text text-xs mb-3 line-clamp-3">Cinematic trailer with dramatic camera movements, slow-motion shots, intense action sequences, Hollywood production quality</p>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            <span class="tag-xs bg-kx-orange/10 text-kx-orange">Cinematic</span>
+                            <span class="tag-xs bg-kx-orange/10 text-kx-orange">Trailer</span>
+                            <span class="tag-xs bg-kx-orange/10 text-kx-orange">Epic</span>
+                        </div>
+                        <button onclick="usePreset('Cinematic trailer with dramatic camera movements, slow-motion shots, intense action sequences, Hollywood production quality', 'video')" class="w-full btn-gen py-2 rounded-lg text-xs">Use This Preset</button>
+                    </div>
+                    
+                    <div class="preset-card glass rounded-xl p-4 cursor-pointer hover:border-kx-cyan/50 transition-all" data-category="video" data-tags="anime animation japanese">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-2xl">🎬</span>
+                            <button onclick="event.stopPropagation(); deletePreset(this)" class="text-kx-muted hover:text-red-400 text-xs">🗑️</button>
+                        </div>
+                        <h4 class="font-display font-bold text-kx-white text-sm mb-2">Anime Opening Sequence</h4>
+                        <p class="text-kx-text text-xs mb-3 line-clamp-3">Dynamic anime-style opening with vibrant colors, fluid character animations, sakura petals, Japanese aesthetic, Studio Ghibli inspired</p>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            <span class="tag-xs bg-kx-orange/10 text-kx-orange">Anime</span>
+                            <span class="tag-xs bg-kx-orange/10 text-kx-orange">Animation</span>
+                            <span class="tag-xs bg-kx-orange/10 text-kx-orange">Japanese</span>
+                        </div>
+                        <button onclick="usePreset('Dynamic anime-style opening with vibrant colors, fluid character animations, sakura petals, Japanese aesthetic, Studio Ghibli inspired', 'video')" class="w-full btn-gen py-2 rounded-lg text-xs">Use This Preset</button>
+                    </div>
+                </div>
+                
+                <!-- Add Custom Preset -->
+                <div class="mt-6 pt-6 border-t border-kx-border">
+                    <h4 class="font-display font-bold text-kx-white text-sm mb-4">💾 Save Current as Preset</h4>
+                    <div class="flex gap-3">
+                        <input type="text" id="new-preset-name" placeholder="Preset name..." class="input-kx flex-1 rounded-xl px-4 py-3 text-sm" />
+                        <select id="new-preset-category" class="input-kx w-32 rounded-xl px-4 py-3 text-sm">
+                            <option value="music">Music</option>
+                            <option value="lyrics">Lyrics</option>
+                            <option value="image">Image</option>
+                            <option value="video">Video</option>
+                        </select>
+                        <button onclick="saveCustomPreset()" class="btn-gen px-6 py-3 rounded-xl text-sm whitespace-nowrap">Save Preset</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats -->
+            <div class="glass rounded-2xl p-5 md:p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h4 class="font-display font-bold text-kx-white text-sm mb-1">📦 Your Preset Library</h4>
+                        <p class="text-kx-muted text-xs">Quick access to your favorite prompt templates</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-kx-cyan font-mono text-lg font-bold" id="preset-count">9</p>
+                        <p class="text-kx-muted text-xs">Total Presets</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -4923,6 +5120,8 @@ document.addEventListener('DOMContentLoaded', () => {
     updateSavedCount();
     // Init Dark Trap as default genre preset
     applyGenrePreset('Dark Trap');
+    // Load custom presets
+    loadCustomPresets();
 
     // Keyboard shortcuts handled by the global listener below
 
