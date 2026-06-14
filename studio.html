@@ -3002,20 +3002,54 @@ const GENRE_PRESETS = {
 };
 
 const BPM_LABELS = {
-    auto: 'auto-detected tempo', slow: '60–80 BPM', mid: '120–140 BPM',
-    fast: '150–170 BPM', dnb: '174 BPM', hardcore: '200+ BPM'
+    auto: 'auto-detected tempo', slow: '60–80 BPM (slow groove)', mid: '120–140 BPM (moderate pace)',
+    fast: '150–170 BPM (fast-paced)', dnb: '174 BPM (drum & bass tempo)', hardcore: '200+ BPM (extreme speed)'
 };
 const ENERGY_DESC = {
-    low: 'low-energy, laid-back and chill', mid: 'balanced mid-energy',
-    high: 'high-energy and intense', extreme: 'extreme, maximal energy'
+    low: 'low-energy, laid-back and chill with relaxed vibes', mid: 'balanced mid-energy with steady momentum',
+    high: 'high-energy and intense with driving force', extreme: 'extreme, maximal energy with relentless power'
+};
+
+const GENRE_VOCAB = {
+    'Dark Trap': ['menacing','shadowy','underground','heavy-hitting','atmospheric'],
+    'Drill': ['aggressive','sliding','UK-style','choppy','ominous'],
+    'Hip Hop': ['classic','boom-bap','lyrical','soulful','golden-era'],
+    'Rage': ['distorted','chaotic','face-melting','experimental','boundary-pushing'],
+    'Phonk': ['Memphis-inspired','chopped-and-screwed','gritty','cowbell-driven','underground'],
+    'DnB': ['breakbeat','neurofunk','liquid','rolling','jungle-influenced'],
+    'Trance': ['euphoric','progressive','uplifting','melodic','anthemic'],
+    'House': ['four-on-the-floor','groovy','funky','deep','soulful'],
+    'Techno': ['industrial','hypnotic','minimal','acid','warehouse'],
+    'Dubstep': ['wobble','heavy-drop','brostep','riddim','bass-heavy'],
+    'Ambient': ['atmospheric','textural','immersive','meditative','soundscape'],
+    'Synthwave': ['retro','neon-soaked','80s-inspired','cinematic','nostalgic'],
+    'Lo-Fi': ['dusty','warm','jazzy','relaxed','vinyl-textured'],
+    'Hyperpop': ['maximalist','glitchy','bubblegum','experimental','internet-age'],
+    'Afrobeats': ['Afro-centric','percussive','tropical','dancehall-influenced','vibrant'],
+    'Jazz Trap': ['sophisticated','swing-influenced','fusion','smooth','harmonically-rich'],
+    'Future Bass': ['emotional','supersaw','melodic','bright','festival-ready'],
+    'Boom Bap': ['90s-inspired','sample-based','punchy','street','authentic'],
+    'Pop': ['catchy','radio-friendly','polished','hook-driven','mainstream']
 };
 const MOOD_DESC = {
-    dark:'dark and brooding', aggressive:'aggressive and confrontational', hype:'hype and adrenaline-fueled',
-    melancholic:'melancholic and emotionally heavy', mysterious:'mysterious and suspenseful', ethereal:'ethereal and otherworldly',
-    nostalgic:'nostalgic and reminiscent', sinister:'sinister and unsettling', triumphant:'triumphant and victorious',
-    romantic:'romantic and sensual', uplifting:'uplifting and hopeful', futuristic:'futuristic and sci-fi',
-    cold:'cold and icy', dreamy:'dreamy and hazy', spiritual:'spiritual and transcendent',
-    euphoric:'euphoric and blissful', raw:'raw and gritty'
+    dark:'dark and brooding with ominous undertones', aggressive:'aggressive and confrontational with intense energy', hype:'hype and adrenaline-fueled for maximum impact',
+    melancholic:'melancholic and emotionally heavy with deep feeling', mysterious:'mysterious and suspenseful with hidden depths', ethereal:'ethereal and otherworldly with celestial textures',
+    nostalgic:'nostalgic and reminiscent of classic vibes', sinister:'sinister and unsettling with menacing atmosphere', triumphant:'triumphant and victorious with powerful energy',
+    romantic:'romantic and sensual with intimate warmth', uplifting:'uplifting and hopeful with positive vibrations', futuristic:'futuristic and sci-fi with cutting-edge sounds',
+    cold:'cold and icy with detached precision', dreamy:'dreamy and hazy with surreal atmospheres', spiritual:'spiritual and transcendent with meditative qualities',
+    euphoric:'euphoric and blissful with ecstatic highs', raw:'raw and gritty with unpolished authenticity'
+};
+
+const MOOD_ADJECTIVES = {
+    dark:['shadowy','ominous','foreboding','deep'], aggressive:['fierce','intense','powerful','explosive'],
+    hype:['energetic','electric','pumping','charged'], melancholic:['sad','emotional','heartfelt','poignant'],
+    mysterious:['enigmatic','cryptic','intriguing','hidden'], ethereal:['celestial','divine','floating','weightless'],
+    nostalgic:['retro','vintage','classic','throwback'], sinister:['evil','threatening','dangerous','wicked'],
+    triumphant:['victorious','glorious','winning','heroic'], romantic:['loving','passionate','tender','intimate'],
+    uplifting:['positive','bright','joyful','inspiring'], futuristic:['advanced','cyber','digital','next-gen'],
+    cold:['frosty','frozen','chilly','detached'], dreamy:['surreal','hazy','soft','blurred'],
+    spiritual:['meditative','zen','sacred','transcendent'], euphoric:['blissful','ecstatic','elated','rapturous'],
+    raw:['gritty','rough','unfiltered','authentic']
 };
 
 function toggleInst(btn) {
@@ -3067,20 +3101,30 @@ function generateMusicPrompt() {
     const energyDesc = ENERGY_DESC[energy] || energy;
     const bpmLabel = BPM_LABELS[bpm] || bpm;
     const keyInfo = key && scale ? `${key} ${scale}` : key ? `${key} major/minor` : scale ? scale : '';
+    
+    // Get genre-specific vocabulary for smarter descriptions
+    const genreVocab = GENRE_VOCAB[genre] || ['professional','polished','modern'];
+    const randomAdj = genreVocab[Math.floor(Math.random() * genreVocab.length)];
+    const moodAdjs = MOOD_ADJECTIVES[mood] || ['unique'];
+    const randomMoodAdj = moodAdjs[Math.floor(Math.random() * moodAdjs.length)];
 
-    let prompt = `${genre} beat — ${moodDesc}, ${energyDesc}. `;
-    if (keyInfo) prompt += `Key: ${keyInfo}. `;
+    // Build a more dynamic and intelligent prompt
+    let prompt = `${randomAdj.charAt(0).toUpperCase() + randomAdj.slice(1)} ${genre} beat — ${moodDesc}, ${energyDesc}. `;
+    if (keyInfo) prompt += `Composed in ${keyInfo}. `;
     prompt += `Tempo: ${bpmLabel}. `;
 
     if (instruments.length) {
         const lead = instruments.slice(0, 2).join(' and ');
         const supporting = instruments.slice(2);
-        prompt += `Lead sound: ${lead}`;
-        if (supporting.length) prompt += `, supported by ${supporting.join(', ')}`;
+        prompt += `Featured instrumentation: ${lead}`;
+        if (supporting.length) prompt += `, with ${supporting.join(', ')} providing support`;
         prompt += `. `;
     }
 
-    if (keywords) prompt += `Sonic character: ${keywords}. `;
+    if (keywords) prompt += `Additional sonic elements: ${keywords}. `;
+    
+    // Add mood adjective variation
+    prompt += `Overall vibe: ${randomMoodAdj}, ${moodDesc.split(' ')[0]}. `;
 
     // Genre-specific production detail
     const prodDetails = {
@@ -3096,10 +3140,10 @@ function generateMusicPrompt() {
         'Boom Bap':    'Punchy sampled drums, vinyl-sourced piano loops, warm bassline, wide stereo mix. Classic golden-era aesthetic with modern low-end clarity.',
     };
     const detail = prodDetails[genre] || 'Professional production: well-separated frequencies, punchy low-end, crisp highs, warm mids. Mix and master ready for streaming.';
-    prompt += detail;
+    prompt += `Production notes: ${detail}`;
 
     setOutput('music', prompt);
-    showNotification('Beat prompt generated! ⚡');
+    showNotification('Smart beat prompt generated! ⚡🧠');
 }
 
 function generateLyricsPrompt() {
@@ -3111,14 +3155,28 @@ function generateLyricsPrompt() {
     const structure = document.getElementById('lyrics-structure')?.value || 'verse-chorus';
     const style = document.getElementById('lyrics-style')?.value || 'modern';
 
-    let prompt = `Write ${genre} rap lyrics about "${topic}". `;
-    prompt += `Mood: ${mood}. Structure: ${structure}. Style: ${style}. `;
-    if (keywords) prompt += `Include these keywords/references: ${keywords}. `;
-    prompt += `Make it authentic, emotionally resonant, with strong internal rhyme schemes and wordplay. `;
-    prompt += `Full song length with intro, verses, hooks, and outro.`;
+    // Smart vocabulary for lyrics generation
+    const lyricStyles = {
+        'modern': ['contemporary flow','current trends','fresh approach'],
+        'classic': ['timeless approach','old-school influence','traditional craftsmanship'],
+        'experimental': ['boundary-pushing','unconventional structure','innovative delivery'],
+        'storytelling': ['narrative-driven','vivid imagery','character development'],
+        'freestyle': ['spontaneous energy','stream-of-consciousness','raw expression']
+    };
+    
+    const rhymeTechniques = ['multi-syllabic rhymes','internal rhyme schemes','assonance patterns','alliteration','slant rhymes'];
+    const randomTechnique = rhymeTechniques[Math.floor(Math.random() * rhymeTechniques.length)];
+    const styleDesc = lyricStyles[style]?.[Math.floor(Math.random() * lyricStyles[style].length)] || 'unique approach';
+
+    let prompt = `Craft ${genre} rap lyrics exploring "${topic}" with a ${styleDesc}. `;
+    prompt += `Emotional tone: ${mood}. Song structure: ${structure}. `;
+    if (keywords) prompt += `Weave in these key concepts: ${keywords}. `;
+    prompt += `Employ sophisticated ${randomTechnique} throughout. `;
+    prompt += `Focus on authenticity, emotional depth, clever wordplay, and memorable punchlines. `;
+    prompt += `Create a complete song with intro, verses, choruses, bridge, and outro.`;
 
     setOutput('lyrics', prompt);
-    showNotification('Lyrics prompt generated! 🎤');
+    showNotification('Smart lyrics prompt generated! 🎤🧠');
 }
 
 function generateImagePrompt() {
@@ -3133,18 +3191,32 @@ function generateImagePrompt() {
 
     const charLabels = { man:'man', woman:'woman', boy:'boy', girl:'girl', creature:'creature', robot:'robot/android', animal:'anthropomorphic animal', superhero:'superhero', villain:'villain' };
     const charLabel = charLabels[character] || character;
+    
+    // Smart vocabulary for image generation
+    const qualityBoosters = ['octane render','unreal engine 5','redshift render','V-Ray quality','Arnold renderer'];
+    const detailLevel = ['highly detailed','intricate details','fine craftsmanship','meticulous attention to detail'];
+    const randomQuality = qualityBoosters[Math.floor(Math.random() * qualityBoosters.length)];
+    const randomDetail = detailLevel[Math.floor(Math.random() * detailLevel.length)];
+    
+    const styleModifiers = {
+        '3D Stylized': ['stylized proportions','appealing design','game-ready aesthetic'],
+        'Realistic': ['photorealistic','life-like textures','human-level detail'],
+        'Cartoon': ['exaggerated features','expressive shapes','animated appeal'],
+        'Anime': ['anime-inspired','cel-shaded','manga aesthetics']
+    };
+    const styleMod = styleModifiers[style]?.[Math.floor(Math.random() * styleModifiers[style].length)] || 'professional design';
 
-    let prompt = `3D render of a ${style.toLowerCase()} ${charLabel} character, ${pose} pose`;
+    let prompt = `${randomDetail.charAt(0).toUpperCase() + randomDetail.slice(1)} 3D ${style.toLowerCase()} ${charLabel} character in a ${pose} pose`;
     if (subject) prompt += `, ${subject}`;
-    prompt += `. ${mood.charAt(0).toUpperCase() + mood.slice(1)} expression. `;
-    prompt += `${lighting.charAt(0).toUpperCase() + lighting.slice(1)} lighting. `;
-    prompt += `Highly detailed, clean topology, professional 3D character design, `;
-    prompt += `studio quality, game-ready asset, octane render, subsurface scattering, `;
-    prompt += `PBR materials, optimized mesh, expressive face, strong silhouette. `;
-    prompt += `Aspect ratio ${ratio}.`;
+    prompt += `. Displaying a ${mood} expression with ${styleMod}. `;
+    prompt += `Illuminated by ${lighting} lighting for dramatic effect. `;
+    prompt += `${randomQuality}, ${randomDetail}, professional character design, `;
+    prompt += `studio-quality rendering, game-ready asset, subsurface scattering, `;
+    prompt += `PBR materials, optimized topology, expressive facial features, strong visual silhouette. `;
+    prompt += `Output aspect ratio: ${ratio}.`;
 
     setOutput('image', prompt);
-    showNotification('3D character prompt generated! 🎨');
+    showNotification('Smart 3D character prompt generated! 🎨🧠');
 }
 
 function generateVideoPrompt() {
@@ -3152,14 +3224,29 @@ function generateVideoPrompt() {
     const camera = document.getElementById('video-camera')?.value || 'static';
     const mood = document.getElementById('video-mood')?.value || 'cinematic';
     const duration = document.getElementById('video-duration')?.value || '10s';
+    
+    // Smart vocabulary for video generation
+    const cameraMoves = {
+        'static': ['locked-off shot','stable framing','tripod-mounted'],
+        'pan': ['smooth horizontal pan','sweeping movement','lateral motion'],
+        'tilt': ['vertical tilt','upward/downward movement','pivot motion'],
+        'dolly': ['dolly push-in','tracking shot','smooth approach'],
+        'handheld': ['organic handheld','documentary-style','intimate movement'],
+        'drone': ['aerial drone shot','bird\'s-eye view','flying camera']
+    };
+    
+    const cinematicStyles = ['film-grade quality','HDR color science','ARRI Alexa aesthetics','RED camera quality','IMAX-level production'];
+    const randomStyle = cinematicStyles[Math.floor(Math.random() * cinematicStyles.length)];
+    const cameraDesc = cameraMoves[camera]?.[Math.floor(Math.random() * cameraMoves[camera].length)] || 'professional camera work';
 
-    let prompt = `${duration} video clip: ${scene}. `;
-    prompt += `Camera: ${camera}. Visual mood: ${mood}. `;
-    prompt += `High production value, professional color grading, smooth motion, `;
-    prompt += `cinematic quality with depth of field.`;
+    let prompt = `${duration} ${randomStyle} video: ${scene}. `;
+    prompt += `Camera technique: ${cameraDesc}. `;
+    prompt += `Atmospheric mood: ${mood}, enhanced by professional color grading and lighting design. `;
+    prompt += `Features smooth motion control, precise focus pulling, cinematic depth of field, `;
+    prompt += `and high production values suitable for broadcast or streaming.`;
 
     setOutput('video', prompt);
-    showNotification('Video prompt generated! 🎬');
+    showNotification('Smart video prompt generated! 🎬🧠');
 }
 
 function generateEducationPrompt() {
@@ -3169,15 +3256,30 @@ function generateEducationPrompt() {
     const level = document.getElementById('edu-level')?.value || 'high';
     const tone = document.getElementById('edu-tone')?.value || 'formal';
     const length = document.getElementById('edu-length')?.value || 'standard';
+    
+    // Smart vocabulary for education prompts
+    const levelLabels = {
+        'elementary': 'elementary school (grades 3-5)',
+        'middle': 'middle school (grades 6-8)',
+        'high': 'high school (grades 9-12)',
+        'college': 'undergraduate college level',
+        'professional': 'professional development'
+    };
+    
+    const engagementStrategies = ['hands-on activities','collaborative group work','inquiry-based learning','project-based tasks','interactive discussions'];
+    const assessmentMethods = ['formative assessments','summative evaluations','performance-based rubrics','peer review sessions','self-reflection exercises'];
+    const randomStrategy = engagementStrategies[Math.floor(Math.random() * engagementStrategies.length)];
+    const randomAssessment = assessmentMethods[Math.floor(Math.random() * assessmentMethods.length)];
 
-    let prompt = `Create a ${type} about "${topic}". `;
-    prompt += `Grade level: ${level}. Tone: ${tone}. Length: ${length}. `;
-    prompt += `Include clear learning objectives, engaging activities, `;
-    prompt += `assessment methods, and differentiated instruction strategies. `;
-    prompt += `Format with clear headings and structured sections.`;
+    let prompt = `Design a comprehensive ${type.toLowerCase()} on "${topic}" tailored for ${levelLabels[level] || level}. `;
+    prompt += `Adopt a ${tone} yet engaging instructional tone. Expected length: ${length}. `;
+    prompt += `Incorporate ${randomStrategy} to maximize student engagement. `;
+    prompt += `Include ${randomAssessment} to measure learning outcomes. `;
+    prompt += `Structure with clear learning objectives, aligned standards, step-by-step procedures, `;
+    prompt += `accommodation strategies for diverse learners, and extension activities for advanced students.`;
 
     setOutput('education', prompt);
-    showNotification('Education prompt generated! 📚');
+    showNotification('Smart education prompt generated! 📚🧠');
 }
 
 function generateKeywordsPrompt() {
@@ -3186,14 +3288,34 @@ function generateKeywordsPrompt() {
     const style = document.getElementById('kw-style')?.value || 'detailed';
     const length = document.getElementById('kw-length')?.value || 'medium';
     const target = document.getElementById('kw-target')?.value || 'general';
+    
+    // Smart vocabulary for keyword prompts
+    const styleEnhancers = {
+        'detailed': ['comprehensive and thorough','in-depth analysis','extensive coverage'],
+        'concise': ['brief and focused','succinct summary','key points only'],
+        'creative': ['imaginative approach','outside-the-box thinking','innovative perspective'],
+        'technical': ['technically precise','specialized terminology','expert-level detail'],
+        'beginner': ['beginner-friendly','accessible explanation','foundational concepts']
+    };
+    
+    const targetOptimizations = {
+        'general': ['versatile for multiple AI platforms','broad compatibility'],
+        'claude': ['optimized for Claude AI','Anthropic-style prompting'],
+        'gpt': ['tailored for GPT models','OpenAI-compatible structure'],
+        'midjourney': ['Midjourney-optimized','visual AI formatting'],
+        'stable-diffusion': ['Stable Diffusion ready','local model friendly']
+    };
+    
+    const styleDesc = styleEnhancers[style]?.[Math.floor(Math.random() * styleEnhancers[style].length)] || 'well-structured';
+    const targetDesc = targetOptimizations[target]?.[Math.floor(Math.random() * targetOptimizations[target].length)] || 'AI-optimized';
 
-    let prompt = `Topic: ${topic}. `;
-    if (keywords) prompt += `Keywords: ${keywords}. `;
-    prompt += `Style: ${style}. Length: ${length}. Target AI: ${target}. `;
-    prompt += `Optimized for best results with structured, actionable output.`;
+    let prompt = `Generate content about "${topic}"`;
+    if (keywords) prompt += `, incorporating these key elements: ${keywords}`;
+    prompt += `. Deliver a ${styleDesc} response in a ${length}-format. `;
+    prompt += `${targetDesc}. Ensure output is well-organized, actionable, and follows best practices for prompt engineering.`;
 
     setOutput('keywords', prompt);
-    showNotification('Keyword prompt built! 🔑');
+    showNotification('Smart keyword prompt generated! 🔑🧠');
 }
 
 function generateAI(type) {
