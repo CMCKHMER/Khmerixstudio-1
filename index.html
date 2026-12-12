@@ -276,7 +276,7 @@
             overflow: hidden;
             transition: max-height 0.3s ease;
         }
-        #mobileMenu.open { max-height: 300px; }
+        #mobileMenu.open { max-height: 400px; }
 
         /* ─── Reduced Motion ─── */
         @media (prefers-reduced-motion: reduce) {
@@ -288,6 +288,7 @@
             .bg-grid, .orb, #noteCanvas { display: none; }
         }
     </style>
+<base target="_blank">
 </head>
 <body class="antialiased">
 
@@ -301,10 +302,10 @@
 <div class="cursor-glow" id="cursorGlow"></div>
 
 <!-- Dynamic Music Notes Canvas -->
-<canvas id="noteCanvas" aria-hidden="true"></canvas>
+<<canvas id="noteCanvas" aria-hidden="true"></canvas>
 
 <!-- ═══ NAVIGATION ═══ -->
-<nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+<<nav class="nav-glass fixed top-0 left-0 right-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-20">
             <!-- Logo -->
@@ -331,13 +332,30 @@
             </div>
 
             <!-- Right Actions -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3" id="navActions">
                 <button onclick="toggleTheme()" class="w-9 h-9 rounded-lg border border-[var(--border-glow)] flex items-center justify-center hover:bg-[var(--bg-surface)] transition" title="Toggle Theme" aria-label="Toggle light and dark theme">
                     <span id="themeIcon">☀️</span>
                 </button>
-                <a href="studio.html" class="btn-glow-cyan px-5 py-2 rounded-full text-sm font-bold text-white hidden sm:inline-flex items-center gap-2">
-                    <span class="indent-text">Launch</span>
-                </a>
+
+                <!-- Auth buttons (shown when logged out) -->
+                <div id="authButtons" class="hidden sm:flex items-center gap-2">
+                    <button onclick="openAuthModal('signin')" class="px-4 py-2 rounded-full text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--neon-cyan)] transition">Sign In</button>
+                    <button onclick="openAuthModal('signup')" class="btn-glow-cyan px-5 py-2 rounded-full text-sm font-bold text-white inline-flex items-center gap-2">
+                        <span class="indent-text">Sign Up</span>
+                    </button>
+                </div>
+
+                <!-- User menu (shown when logged in) -->
+                <div id="userMenu" class="hidden items-center gap-2">
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-full glass-card">
+                        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white font-bold text-xs font-display" id="userAvatar">K</div>
+                        <span class="text-sm font-medium text-[var(--text-primary)]" id="userName">User</span>
+                    </div>
+                    <button onclick="logout()" class="w-9 h-9 rounded-lg border border-[var(--border-glow)] flex items-center justify-center hover:bg-red-500/10 hover:text-red-400 hover:border-red-400/30 text-[var(--text-muted)] transition" title="Logout" aria-label="Logout">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    </button>
+                </div>
+
                 <!-- Mobile menu button -->
                 <button onclick="toggleMobileMenu()" class="md:hidden w-9 h-9 rounded-lg border border-[var(--border-glow)] flex items-center justify-center" aria-label="Open menu" aria-expanded="false" id="menuBtn">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -353,6 +371,20 @@
                 <a href="studio.html" class="block font-body text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--neon-cyan)] transition-colors py-2">Prompts</a>
                 <a href="highlights.html" class="block font-body text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--neon-cyan)] transition-colors py-2">Community</a>
                 <a href="#about" class="block font-body text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--neon-cyan)] transition-colors py-2">About</a>
+
+                <!-- Mobile auth -->
+                <div id="mobileAuthButtons" class="pt-2 border-t border-[var(--border-glow)] space-y-2">
+                    <button onclick="openAuthModal('signin')" class="w-full text-left px-4 py-2 rounded-xl text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--neon-cyan)] hover:bg-[var(--bg-surface)] transition">Sign In</button>
+                    <button onclick="openAuthModal('signup')" class="btn-glow-cyan w-full px-5 py-2 rounded-full text-sm font-bold text-white inline-flex items-center justify-center gap-2">
+                        <span class="indent-text">Sign Up</span>
+                    </button>
+                </div>
+                <div id="mobileUserMenu" class="hidden pt-2 border-t border-[var(--border-glow)] items-center gap-2 px-4">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white font-bold text-xs font-display" id="mobileUserAvatar">K</div>
+                    <span class="text-sm font-medium text-[var(--text-primary)] flex-1" id="mobileUserName">User</span>
+                    <button onclick="logout()" class="text-xs font-bold text-red-400 hover:text-red-300 transition">Logout</button>
+                </div>
+
                 <a href="studio.html" class="btn-glow-cyan px-5 py-2 rounded-full text-sm font-bold text-white inline-flex items-center gap-2 mt-2">
                     <span class="indent-text">Launch Studio</span>
                 </a>
@@ -548,143 +580,7 @@
         </div>
 
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="tracksGrid">
-            <!-- Track 1 -->
-            <div class="glass-card p-6 group">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 flex items-center justify-center text-xl">🎧</div>
-                    <span class="text-xs font-mono text-[var(--text-muted)]">3:42</span>
-                </div>
-                <h3 class="font-display font-bold text-lg mb-1">Neon Dreams</h3>
-                <p class="text-sm text-[var(--text-secondary)] mb-3">by KHMERIX Beats</p>
-                <div class="flex items-center gap-2 mb-4">
-                    <span class="px-2 py-1 rounded-md bg-cyan-500/10 text-cyan-400 text-xs font-mono">Synthwave</span>
-                    <span class="px-2 py-1 rounded-md bg-purple-500/10 text-purple-400 text-xs font-mono">AI Generated</span>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="playTrack('Neon Dreams', 'KHMERIX Beats')" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border border-cyan-400/20 text-cyan-400 text-sm font-bold hover:bg-cyan-500/30 transition flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        Play
-                    </button>
-                    <button onclick="shareTrack('Neon Dreams', 'KHMERIX Beats', 'Synthwave')" class="w-10 h-10 rounded-xl border border-[var(--border-glow)] flex items-center justify-center text-[var(--text-secondary)] hover:text-cyan-400 hover:border-cyan-400/50 transition" title="Share track">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Track 2 -->
-            <div class="glass-card p-6 group">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500/20 to-purple-500/20 flex items-center justify-center text-xl">🎹</div>
-                    <span class="text-xs font-mono text-[var(--text-muted)]">4:15</span>
-                </div>
-                <h3 class="font-display font-bold text-lg mb-1">Phnom Penh Nights</h3>
-                <p class="text-sm text-[var(--text-secondary)] mb-3">by CreativeMinds</p>
-                <div class="flex items-center gap-2 mb-4">
-                    <span class="px-2 py-1 rounded-md bg-pink-500/10 text-pink-400 text-xs font-mono">Lo-Fi</span>
-                    <span class="px-2 py-1 rounded-md bg-purple-500/10 text-purple-400 text-xs font-mono">Chill</span>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="playTrack('Phnom Penh Nights', 'CreativeMinds')" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-400/20 text-pink-400 text-sm font-bold hover:bg-pink-500/30 transition flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        Play
-                    </button>
-                    <button onclick="shareTrack('Phnom Penh Nights', 'CreativeMinds', 'Lo-Fi')" class="w-10 h-10 rounded-xl border border-[var(--border-glow)] flex items-center justify-center text-[var(--text-secondary)] hover:text-pink-400 hover:border-pink-400/50 transition" title="Share track">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Track 3 -->
-            <div class="glass-card p-6 group">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 flex items-center justify-center text-xl">🎸</div>
-                    <span class="text-xs font-mono text-[var(--text-muted)]">2:58</span>
-                </div>
-                <h3 class="font-display font-bold text-lg mb-1">Angkor Sunrise</h3>
-                <p class="text-sm text-[var(--text-secondary)] mb-3">by TempleSounds</p>
-                <div class="flex items-center gap-2 mb-4">
-                    <span class="px-2 py-1 rounded-md bg-amber-500/10 text-amber-400 text-xs font-mono">Ambient</span>
-                    <span class="px-2 py-1 rounded-md bg-orange-500/10 text-orange-400 text-xs font-mono">World</span>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="playTrack('Angkor Sunrise', 'TempleSounds')" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-400/20 text-amber-400 text-sm font-bold hover:bg-amber-500/30 transition flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        Play
-                    </button>
-                    <button onclick="shareTrack('Angkor Sunrise', 'TempleSounds', 'Ambient')" class="w-10 h-10 rounded-xl border border-[var(--border-glow)] flex items-center justify-center text-[var(--text-secondary)] hover:text-amber-400 hover:border-amber-400/50 transition" title="Share track">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Track 4 -->
-            <div class="glass-card p-6 group">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 flex items-center justify-center text-xl">🥁</div>
-                    <span class="text-xs font-mono text-[var(--text-muted)]">3:21</span>
-                </div>
-                <h3 class="font-display font-bold text-lg mb-1">Khmer Trap 808</h3>
-                <p class="text-sm text-[var(--text-secondary)] mb-3">by BeatForge</p>
-                <div class="flex items-center gap-2 mb-4">
-                    <span class="px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-400 text-xs font-mono">Trap</span>
-                    <span class="px-2 py-1 rounded-md bg-teal-500/10 text-teal-400 text-xs font-mono">Drill</span>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="playTrack('Khmer Trap 808', 'BeatForge')" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-400/20 text-emerald-400 text-sm font-bold hover:bg-emerald-500/30 transition flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        Play
-                    </button>
-                    <button onclick="shareTrack('Khmer Trap 808', 'BeatForge', 'Trap')" class="w-10 h-10 rounded-xl border border-[var(--border-glow)] flex items-center justify-center text-[var(--text-secondary)] hover:text-emerald-400 hover:border-emerald-400/50 transition" title="Share track">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Track 5 -->
-            <div class="glass-card p-6 group">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500/20 to-indigo-500/20 flex items-center justify-center text-xl">🎤</div>
-                    <span class="text-xs font-mono text-[var(--text-muted)]">3:55</span>
-                </div>
-                <h3 class="font-display font-bold text-lg mb-1">Rice Field Echoes</h3>
-                <p class="text-sm text-[var(--text-secondary)] mb-3">by MekongWave</p>
-                <div class="flex items-center gap-2 mb-4">
-                    <span class="px-2 py-1 rounded-md bg-violet-500/10 text-violet-400 text-xs font-mono">Hip Hop</span>
-                    <span class="px-2 py-1 rounded-md bg-indigo-500/10 text-indigo-400 text-xs font-mono">Boom Bap</span>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="playTrack('Rice Field Echoes', 'MekongWave')" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-violet-500/20 to-indigo-500/20 border border-violet-400/20 text-violet-400 text-sm font-bold hover:bg-violet-500/30 transition flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        Play
-                    </button>
-                    <button onclick="shareTrack('Rice Field Echoes', 'MekongWave', 'Hip Hop')" class="w-10 h-10 rounded-xl border border-[var(--border-glow)] flex items-center justify-center text-[var(--text-secondary)] hover:text-violet-400 hover:border-violet-400/50 transition" title="Share track">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Track 6 -->
-            <div class="glass-card p-6 group">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-500/20 to-red-500/20 flex items-center justify-center text-xl">🎺</div>
-                    <span class="text-xs font-mono text-[var(--text-muted)]">2:47</span>
-                </div>
-                <h3 class="font-display font-bold text-lg mb-1">Tuk-Tuk Bass</h3>
-                <p class="text-sm text-[var(--text-secondary)] mb-3">by StreetPulse</p>
-                <div class="flex items-center gap-2 mb-4">
-                    <span class="px-2 py-1 rounded-md bg-rose-500/10 text-rose-400 text-xs font-mono">EDM</span>
-                    <span class="px-2 py-1 rounded-md bg-red-500/10 text-red-400 text-xs font-mono">House</span>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="playTrack('Tuk-Tuk Bass', 'StreetPulse')" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rose-500/20 to-red-500/20 border border-rose-400/20 text-rose-400 text-sm font-bold hover:bg-rose-500/30 transition flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        Play
-                    </button>
-                    <button onclick="shareTrack('Tuk-Tuk Bass', 'StreetPulse', 'EDM')" class="w-10 h-10 rounded-xl border border-[var(--border-glow)] flex items-center justify-center text-[var(--text-secondary)] hover:text-rose-400 hover:border-rose-400/50 transition" title="Share track">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                    </button>
-                </div>
-            </div>
+            <!-- Demo tracks rendered dynamically by JS -->
         </div>
 
         <div class="text-center mt-12">
@@ -726,14 +622,14 @@
         </div>
         <h2 class="font-display font-bold text-3xl md:text-5xl mb-4">Join KHMERIX Studio</h2>
         <p class="text-[var(--text-secondary)] leading-relaxed mb-10 max-w-xl mx-auto text-lg">
-            Be the first to access new AI audio tools, prompt labs, and community features. 
+            Be the first to access new AI audio tools, prompt labs, and community features.
             No spam — just creative updates from Cambodia 🇰🇭
         </p>
         <form id="signupForm" class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto" onsubmit="handleSignup(event)">
-            <input 
-                type="email" 
-                id="signupEmail" 
-                placeholder="Enter your email" 
+            <input
+                type="email"
+                id="signupEmail"
+                placeholder="Enter your email"
                 required
                 class="flex-1 px-6 py-4 rounded-full bg-[var(--bg-deep)] border border-[var(--border-glow)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition-all font-body text-sm"
             >
@@ -748,7 +644,7 @@
 </section>
 
 <!-- ═══ FOOTER ═══ -->
-<footer class="relative z-10 border-t border-[var(--border-glow)] py-10 px-4 mt-10">
+<<footer class="relative z-10 border-t border-[var(--border-glow)] py-10 px-4 mt-10">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
         <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white font-bold text-sm font-display">K</div>
@@ -779,6 +675,55 @@
         <p class="text-xs text-[var(--text-muted)] font-mono">© 2026 KHMERIX Studio · Made with ♥ in Cambodia</p>
     </div>
 </footer>
+
+<!-- ═══ AUTH MODALS ═══ -->
+<div id="authOverlay" class="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm hidden items-center justify-center" onclick="closeAuthModal(event)">
+  <div class="glass-card w-full max-w-md p-8 relative mx-4" onclick="event.stopPropagation()">
+    <button onclick="closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg border border-[var(--border-glow)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--neon-cyan)] transition" aria-label="Close">✕</button>
+
+    <!-- Tabs -->
+    <div class="flex gap-2 mb-6 p-1 rounded-xl bg-[var(--bg-deep)] border border-[var(--border-glow)]">
+      <button id="tabSignIn" onclick="switchAuthTab('signin')" class="flex-1 py-2 rounded-lg text-sm font-bold transition bg-cyan-500/20 text-cyan-400">Sign In</button>
+      <button id="tabSignUp" onclick="switchAuthTab('signup')" class="flex-1 py-2 rounded-lg text-sm font-bold transition text-[var(--text-muted)] hover:text-[var(--text-primary)]">Sign Up</button>
+    </div>
+
+    <!-- Sign In Form -->
+    <form id="signInForm" onsubmit="handleSignIn(event)" class="space-y-4">
+      <div>
+        <label class="block text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Email</label>
+        <input type="email" id="siEmail" required class="w-full px-4 py-3 rounded-xl bg-[var(--bg-deep)] border border-[var(--border-glow)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition font-body text-sm" placeholder="you@example.com">
+      </div>
+      <div>
+        <label class="block text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Password</label>
+        <input type="password" id="siPassword" required minlength="8" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-deep)] border border-[var(--border-glow)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition font-body text-sm" placeholder="••••••••">
+      </div>
+      <p id="siError" class="text-xs text-red-400 hidden"></p>
+      <button type="submit" id="siBtn" class="btn-glow-cyan w-full py-3 rounded-full text-sm font-bold text-white flex items-center justify-center gap-2">
+        <span class="indent-text">Sign In</span>
+      </button>
+    </form>
+
+    <!-- Sign Up Form -->
+    <form id="signUpForm" onsubmit="handleSignUp(event)" class="space-y-4 hidden">
+      <div>
+        <label class="block text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Name</label>
+        <input type="text" id="suName" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-deep)] border border-[var(--border-glow)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition font-body text-sm" placeholder="Your name">
+      </div>
+      <div>
+        <label class="block text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Email</label>
+        <input type="email" id="suEmail" required class="w-full px-4 py-3 rounded-xl bg-[var(--bg-deep)] border border-[var(--border-glow)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition font-body text-sm" placeholder="you@example.com">
+      </div>
+      <div>
+        <label class="block text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Password</label>
+        <input type="password" id="suPassword" required minlength="8" class="w-full px-4 py-3 rounded-xl bg-[var(--bg-deep)] border border-[var(--border-glow)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition font-body text-sm" placeholder="Min 8 characters">
+      </div>
+      <p id="suError" class="text-xs text-red-400 hidden"></p>
+      <button type="submit" id="suBtn" class="btn-glow-cyan w-full py-3 rounded-full text-sm font-bold text-white flex items-center justify-center gap-2">
+        <span class="indent-text">Create Account</span>
+      </button>
+    </form>
+  </div>
+</div>
 
 <script>
 /* ─── Mobile Menu ─── */
@@ -922,7 +867,6 @@ window.addEventListener('pageshow', (e) => {
         ctx.clearRect(0, 0, W, H);
 
         notes.forEach(n => {
-            // Mouse repulsion
             const dx = n.x - mouse.x;
             const dy = n.y - mouse.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
@@ -932,22 +876,18 @@ window.addEventListener('pageshow', (e) => {
                 n.vy += (dy / dist) * force * 0.02;
             }
 
-            // Damping
             n.vx *= 0.99;
             n.vy *= 0.99;
 
-            // Base drift
             n.x += n.vx + Math.sin(time * 0.001 + n.phase) * 0.1;
             n.y += n.vy + Math.cos(time * 0.001 + n.phase) * 0.05;
             n.rot += n.rotSpeed;
 
-            // Wrap around
             if (n.x < -40) n.x = W + 40;
             if (n.x > W + 40) n.x = -40;
             if (n.y < -40) n.y = H + 40;
             if (n.y > H + 40) n.y = -40;
 
-            // Twinkle
             const tw = 0.5 + 0.5 * Math.sin(time * n.twinkle + n.phase);
             const a = n.alpha * tw;
 
@@ -967,10 +907,8 @@ window.addEventListener('pageshow', (e) => {
         animId = requestAnimationFrame(draw);
     }
 
-    // FIX: Only resize on resize events; do NOT reinitialize notes (prevents jumpy reset)
     window.addEventListener('resize', () => {
         resize();
-        // Redistribute notes proportionally instead of full reset
         notes.forEach(n => {
             n.x = Math.min(n.x, W);
             n.y = Math.min(n.y, H);
@@ -980,6 +918,7 @@ window.addEventListener('pageshow', (e) => {
     initNotes();
     draw();
 })();
+
 /* ─── Share Track ─── */
 function shareTrack(title, artist, genre) {
     const shareData = {
@@ -998,7 +937,7 @@ function shareTrack(title, artist, genre) {
     }
 }
 
-/* ─── Play Track (placeholder) ─── */
+/* ─── Play Track ─── */
 function playTrack(title, artist) {
     showToast('▶ Now playing: ' + title + ' by ' + artist);
 }
@@ -1041,7 +980,7 @@ function showToast(message) {
     }, 2500);
 }
 
-/* ─── Sign Up Handler ─── */
+/* ─── Newsletter Sign Up Handler ─── */
 function handleSignup(e) {
     e.preventDefault();
     const email = document.getElementById('signupEmail').value.trim();
@@ -1056,7 +995,6 @@ function handleSignup(e) {
         return;
     }
 
-    // Simulate submission
     btn.disabled = true;
     btn.innerHTML = '<span class="indent-text">Joining...</span><svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>';
 
@@ -1071,6 +1009,265 @@ function handleSignup(e) {
     }, 1500);
 }
 
+/* ═══════════════════════════════════════
+   AUTH SYSTEM
+   ═══════════════════════════════════════ */
+const API_BASE = 'http://localhost:3000/api'; // CHANGE TO YOUR DEPLOYED API
+
+function getToken() {
+    try { return localStorage.getItem('kx_token'); } catch(e) { return null; }
+}
+function setToken(t) {
+    try { localStorage.setItem('kx_token', t); } catch(e) {}
+}
+function clearToken() {
+    try { localStorage.removeItem('kx_token'); } catch(e) {}
+}
+
+function renderAuthState() {
+    const token = getToken();
+    const authBtns = document.getElementById('authButtons');
+    const userMenu = document.getElementById('userMenu');
+    const userName = document.getElementById('userName');
+    const userAvatar = document.getElementById('userAvatar');
+    const mobileAuth = document.getElementById('mobileAuthButtons');
+    const mobileUser = document.getElementById('mobileUserMenu');
+    const mobileName = document.getElementById('mobileUserName');
+    const mobileAvatar = document.getElementById('mobileUserAvatar');
+
+    if (!authBtns || !userMenu) return;
+
+    if (token) {
+        authBtns.classList.add('hidden');
+        authBtns.classList.remove('flex');
+        userMenu.classList.remove('hidden');
+        userMenu.classList.add('flex');
+        if (mobileAuth) mobileAuth.classList.add('hidden');
+        if (mobileUser) { mobileUser.classList.remove('hidden'); mobileUser.classList.add('flex'); }
+
+        fetch(`${API_BASE}/auth/me`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        })
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(user => {
+            const display = user.name || user.email.split('@')[0];
+            const initial = (user.name || user.email).charAt(0).toUpperCase();
+            if (userName) userName.textContent = display;
+            if (userAvatar) userAvatar.textContent = initial;
+            if (mobileName) mobileName.textContent = display;
+            if (mobileAvatar) mobileAvatar.textContent = initial;
+        })
+        .catch(() => logout());
+    } else {
+        authBtns.classList.remove('hidden');
+        authBtns.classList.add('flex');
+        userMenu.classList.add('hidden');
+        userMenu.classList.remove('flex');
+        if (mobileAuth) mobileAuth.classList.remove('hidden');
+        if (mobileUser) { mobileUser.classList.add('hidden'); mobileUser.classList.remove('flex'); }
+    }
+}
+
+function logout() {
+    clearToken();
+    renderAuthState();
+    showToast('Signed out successfully');
+}
+
+/* ─── Auth Modal ─── */
+function openAuthModal(tab) {
+    const overlay = document.getElementById('authOverlay');
+    if (!overlay) return;
+    overlay.classList.remove('hidden');
+    overlay.classList.add('flex');
+    switchAuthTab(tab || 'signin');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeAuthModal(e) {
+    if (e && e.target !== e.currentTarget) return;
+    const overlay = document.getElementById('authOverlay');
+    if (!overlay) return;
+    overlay.classList.add('hidden');
+    overlay.classList.remove('flex');
+    document.body.style.overflow = '';
+    ['siError','suError'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = ''; el.classList.add('hidden'); }
+    });
+}
+
+function switchAuthTab(tab) {
+    const siForm = document.getElementById('signInForm');
+    const suForm = document.getElementById('signUpForm');
+    const tabSi = document.getElementById('tabSignIn');
+    const tabSu = document.getElementById('tabSignUp');
+
+    if (tab === 'signin') {
+        siForm.classList.remove('hidden');
+        suForm.classList.add('hidden');
+        tabSi.className = 'flex-1 py-2 rounded-lg text-sm font-bold transition bg-cyan-500/20 text-cyan-400';
+        tabSu.className = 'flex-1 py-2 rounded-lg text-sm font-bold transition text-[var(--text-muted)] hover:text-[var(--text-primary)]';
+    } else {
+        siForm.classList.add('hidden');
+        suForm.classList.remove('hidden');
+        tabSu.className = 'flex-1 py-2 rounded-lg text-sm font-bold transition bg-cyan-500/20 text-cyan-400';
+        tabSi.className = 'flex-1 py-2 rounded-lg text-sm font-bold transition text-[var(--text-muted)] hover:text-[var(--text-primary)]';
+    }
+}
+
+function setBtnLoading(btnId, loading) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.disabled = loading;
+    if (loading) {
+        btn.dataset.original = btn.innerHTML;
+        btn.innerHTML = '<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>';
+    } else if (btn.dataset.original) {
+        btn.innerHTML = btn.dataset.original;
+    }
+}
+
+function showAuthError(id, msg) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+}
+
+/* ─── Sign In Handler ─── */
+async function handleSignIn(e) {
+    e.preventDefault();
+    const email = document.getElementById('siEmail').value.trim();
+    const password = document.getElementById('siPassword').value;
+    const errEl = document.getElementById('siError');
+    if (errEl) errEl.classList.add('hidden');
+
+    setBtnLoading('siBtn', true);
+    try {
+        const res = await fetch(`${API_BASE}/auth/signin`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Sign in failed');
+
+        setToken(data.token);
+        renderAuthState();
+        closeAuthModal();
+        showToast(`Welcome back, ${data.user.name || data.user.email}!`);
+    } catch (err) {
+        showAuthError('siError', err.message);
+    } finally {
+        setBtnLoading('siBtn', false);
+    }
+}
+
+/* ─── Sign Up Handler ─── */
+async function handleSignUp(e) {
+    e.preventDefault();
+    const name = document.getElementById('suName').value.trim();
+    const email = document.getElementById('suEmail').value.trim();
+    const password = document.getElementById('suPassword').value;
+    const errEl = document.getElementById('suError');
+    if (errEl) errEl.classList.add('hidden');
+
+    if (password.length < 8) {
+        showAuthError('suError', 'Password must be at least 8 characters');
+        return;
+    }
+
+    setBtnLoading('suBtn', true);
+    try {
+        const res = await fetch(`${API_BASE}/auth/signup`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, name: name || undefined })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Sign up failed');
+
+        setToken(data.token);
+        renderAuthState();
+        closeAuthModal();
+        showToast('Account created! Welcome to KHMERIX Studio.');
+    } catch (err) {
+        showAuthError('suError', err.message);
+    } finally {
+        setBtnLoading('suBtn', false);
+    }
+}
+
+/* ═══════════════════════════════════════
+   DYNAMIC TRACKS SYNC
+   ═══════════════════════════════════════ */
+const DEMO_TRACKS = [
+    { title: 'Neon Dreams', artist: 'KHMERIX Beats', duration: '3:42', emoji: '🎧', tags: ['Synthwave','AI Generated'], color: 'cyan' },
+    { title: 'Phnom Penh Nights', artist: 'CreativeMinds', duration: '4:15', emoji: '🎹', tags: ['Lo-Fi','Chill'], color: 'pink' },
+    { title: 'Angkor Sunrise', artist: 'TempleSounds', duration: '2:58', emoji: '🎸', tags: ['Ambient','World'], color: 'amber' },
+    { title: 'Khmer Trap 808', artist: 'BeatForge', duration: '3:21', emoji: '🥁', tags: ['Trap','Drill'], color: 'emerald' },
+    { title: 'Rice Field Echoes', artist: 'MekongWave', duration: '3:55', emoji: '🎤', tags: ['Hip Hop','Boom Bap'], color: 'violet' },
+    { title: 'Tuk-Tuk Bass', artist: 'StreetPulse', duration: '2:47', emoji: '🎺', tags: ['EDM','House'], color: 'rose' }
+];
+
+const COLOR_MAP = {
+    cyan:    { from: 'from-cyan-500/20', to: 'to-blue-500/20', border: 'border-cyan-400/20', text: 'text-cyan-400', bg: 'bg-cyan-500/10', hover: 'hover:bg-cyan-500/30' },
+    pink:    { from: 'from-pink-500/20', to: 'to-purple-500/20', border: 'border-pink-400/20', text: 'text-pink-400', bg: 'bg-pink-500/10', hover: 'hover:bg-pink-500/30' },
+    amber:   { from: 'from-amber-500/20', to: 'to-orange-500/20', border: 'border-amber-400/20', text: 'text-amber-400', bg: 'bg-amber-500/10', hover: 'hover:bg-amber-500/30' },
+    emerald: { from: 'from-emerald-500/20', to: 'to-teal-500/20', border: 'border-emerald-400/20', text: 'text-emerald-400', bg: 'bg-emerald-500/10', hover: 'hover:bg-emerald-500/30' },
+    violet:  { from: 'from-violet-500/20', to: 'to-indigo-500/20', border: 'border-violet-400/20', text: 'text-violet-400', bg: 'bg-violet-500/10', hover: 'hover:bg-violet-500/30' },
+    rose:    { from: 'from-rose-500/20', to: 'to-red-500/20', border: 'border-rose-400/20', text: 'text-rose-400', bg: 'bg-rose-500/10', hover: 'hover:bg-rose-500/30' }
+};
+
+function buildTrackCard(track) {
+    const c = COLOR_MAP[track.color] || COLOR_MAP.cyan;
+    const tagEls = track.tags.map((t, i) => {
+        const palette = ['cyan','pink','amber','emerald','violet','rose'];
+        const p = COLOR_MAP[palette[i % palette.length]];
+        return `<span class="px-2 py-1 rounded-md ${p.bg} ${p.text} text-xs font-mono">${t}</span>`;
+    }).join('');
+
+    return `
+    <div class="glass-card p-6 group">
+        <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${c.from} ${c.to} flex items-center justify-center text-xl">${track.emoji || '🎵'}</div>
+            <span class="text-xs font-mono text-[var(--text-muted)]">${track.duration || '--:--'}</span>
+        </div>
+        <h3 class="font-display font-bold text-lg mb-1">${track.title}</h3>
+        <p class="text-sm text-[var(--text-secondary)] mb-3">by ${track.artist}</p>
+        <div class="flex items-center gap-2 mb-4 flex-wrap">${tagEls}</div>
+        <div class="flex items-center gap-3">
+            <button onclick="playTrack('${track.title.replace(/'/g,"\\'")}', '${track.artist.replace(/'/g,"\\'")}')" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r ${c.from} ${c.to} border ${c.border} ${c.text} text-sm font-bold ${c.hover} transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Play
+            </button>
+            <button onclick="shareTrack('${track.title.replace(/'/g,"\\'")}', '${track.artist.replace(/'/g,"\\'")}', '${track.tags[0] || 'Music'}')" class="w-10 h-10 rounded-xl border border-[var(--border-glow)] flex items-center justify-center text-[var(--text-secondary)] hover:${c.text} hover:${c.border} transition" title="Share track">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            </button>
+        </div>
+    </div>`;
+}
+
+function renderTracks() {
+    const grid = document.getElementById('tracksGrid');
+    if (!grid) return;
+
+    let uploads = [];
+    try {
+        uploads = JSON.parse(localStorage.getItem('khmerix_uploads') || '[]');
+    } catch(e) {}
+
+    // If you have real uploads, show them; otherwise show demo tracks
+    const tracks = uploads.length > 0 ? uploads : DEMO_TRACKS;
+    grid.innerHTML = tracks.map(buildTrackCard).join('');
+}
+
+/* ─── Init ─── */
+document.addEventListener('DOMContentLoaded', () => {
+    renderAuthState();
+    renderTracks();
+});
 </script>
 
 </body>
